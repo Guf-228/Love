@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Do you love me?</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+   
+    <style>
+        *, *::before, *::after { box-sizing: border-box; }
+       
+        body {
+            background-color: #000000;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            height: 100vh;
+            font-family: 'Press Start 2P', monospace;
+        }
+        .wrapper {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+        }
+        .pixel-window {
+            background-color: #000000;
+            border: 6px double #ffffff;
+            width: 400px;
+            max-width: 90%;
+            box-shadow: 12px 12px 0px #1a1a1a;
+            transition: all 0.2s;
+        }
+        .window-bar {
+            border-bottom: 4px solid #ffffff;
+            padding: 10px;
+            display: flex;
+            gap: 6px;
+        }
+        .window-dot {
+            width: 8px; height: 8px;
+            border: 2px solid #ffffff;
+        }
+        .window-body {
+            padding: 50px 20px;
+            text-align: center;
+        }
+        .title-text {
+            color: #ffffff;
+            font-size: 13pt;
+            line-height: 1.6;
+            margin: 0 0 45px 0;
+        }
+        .btn-container {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+        }
+        .pixel-btn {
+            background: transparent;
+            color: #ffffff;
+            border: 4px outset #ffffff;
+            padding: 12px 24px;
+            font-size: 11pt;
+            cursor: pointer;
+            font-family: 'Press Start 2P', monospace;
+            outline: none;
+            transition: all 0.1s;
+        }
+        .pixel-btn:hover {
+            background: #ffffff;
+            color: #000000;
+            border: 4px inset #ffffff;
+        }
+        .pixel-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Падающие тексты */
+        .falling-container {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 15;
+            display: none;
+        }
+        .falling-text {
+            position: absolute;
+            color: #ff69b4;
+            font-size: 18px;
+            font-weight: bold;
+            text-shadow: 
+                0 0 8px #ff1493,
+                0 0 16px #ff1493,
+                0 0 25px #ff69b4;
+            white-space: nowrap;
+            animation: fall linear forwards;
+            opacity: 0.95;
+        }
+        @keyframes fall {
+            0% {
+                transform: translateY(-150px);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(110vh);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="wrapper" id="viewInterface">
+        <div class="pixel-window" id="popupWindow">
+            <div class="window-bar">
+                <span class="window-dot"></span>
+                <span class="window-dot"></span>
+                <span class="window-dot"></span>
+            </div>
+            <div class="window-body">
+                <h1 class="title-text">Do you love me?</h1>
+                <div class="btn-container">
+                    <button class="pixel-btn" onclick="triggerYes()">Yes</button>
+                    <button class="pixel-btn" onclick="triggerNo()">No</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="falling-container" id="fallingContainer"></div>
+
+    <script>
+        const fallingContainer = document.getElementById('fallingContainer');
+
+        function createFallingText() {
+            const texts = ["I LOVE YOU", "I ❤️ YOU", "LOVE YOU", "MY LOVE", "FOREVER", "♥ YOU"];
+            const text = texts[Math.floor(Math.random() * texts.length)];
+            
+            const falling = document.createElement('div');
+            falling.className = 'falling-text';
+            falling.textContent = text;
+            
+            falling.style.left = Math.random() * 98 + 'vw';
+            falling.style.fontSize = (16 + Math.random() * 22) + 'px';
+            
+            const hue = 315 + Math.random() * 40;
+            falling.style.color = `hsl(${hue}, 100%, 78%)`;
+            
+            // Быстрое падение
+            const duration = 2.2 + Math.random() * 2.3;
+            falling.style.animationDuration = `${duration}s`;
+            
+            fallingContainer.appendChild(falling);
+            
+            setTimeout(() => falling.remove(), duration * 1000 + 600);
+        }
+
+        function startFallingLove() {
+            fallingContainer.style.display = 'block';
+            
+            // Очень плотный дождь
+            for (let i = 0; i < 65; i++) {
+                setTimeout(createFallingText, i * 12);
+            }
+            
+            // Постоянный интенсивный поток
+            setInterval(() => {
+                for (let i = 0; i < 3; i++) {
+                    if (Math.random() > 0.1) createFallingText();
+                }
+            }, 45);
+        }
+
+        function triggerYes() {
+            const popup = document.getElementById('popupWindow');
+            popup.style.transform = 'scale(0.95)';
+            popup.style.opacity = '0';
+            
+            setTimeout(() => {
+                document.getElementById('viewInterface').style.display = 'none';
+                startFallingLove();
+            }, 180);
+        }
+
+        function triggerNo() {
+            const frame = document.getElementById('popupWindow');
+            frame.style.transform = 'translate(4px, 4px)';
+            setTimeout(() => frame.style.transform = 'translate(-4px, -4px)', 40);
+            setTimeout(() => frame.style.transform = 'translate(4px, -4px)', 80);
+           
+            setTimeout(() => {
+                document.getElementById('viewInterface').style.display = 'none';
+            }, 130);
+        }
+    </script>
+</body>
+</html>
